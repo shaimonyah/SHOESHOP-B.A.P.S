@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # B.A.P.S. Shoe Shop
 
 Online shoe store (capstone). React + Vite (frontend) · Node.js + Express (backend) · MySQL 8 (database `bapsshop`).
@@ -94,3 +95,6 @@ It asks for an email, name (only if new) and a password. It creates a **Super Ad
 - The address lists come live from the free PSGC API (https://psgc.gitlab.io/api), so the browser needs internet while choosing an address.
 - Never share or upload your `.env` files.
 - See `CHANGES.md` for what changed and `docs/TESTING-CHECKLIST.md` for manual tests.
+=======
+# B.A.P.S-Shoe-Shop
+>>>>>>> ba53681e9282b758fd3bf20f7ad20f730c4a6028
