@@ -1,0 +1,19 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ShoppingBag } from 'lucide-react';
+import api from '../api';
+import { useCartStore } from '../store/cartStore';
+import ProductImage from '../components/ProductImage';
+import Shell from '../components/Shell';
+import Notice from '../components/Notice';
+import { getError, money } from '../utils/helpers';
+
+export default function ProductDetail() {
+  const { id } = useParams(); const [product, setProduct] = useState(null); const [selectedSize, setSelectedSize] = useState(''); const [selectedColor, setSelectedColor] = useState(''); const [quantity, setQuantity] = useState(1); const [error, setError] = useState(''); const [added, setAdded] = useState(false); const addItem = useCartStore((s) => s.addItem);
+  useEffect(() => { api.get(`/products/${id}`).then((r) => { setProduct(r.data); setSelectedSize(r.data.variants[0]?.size || ''); setSelectedColor(r.data.variants[0]?.color || ''); }).catch((e) => setError(getError(e))); }, [id]);
+  if (error) return <Shell><Notice type="error">{error}</Notice><Link to="/shop" className="inline-link">Back to shop</Link></Shell>;
+  if (!product) return <Shell><div className="loading">Loading product…</div></Shell>;
+  const variant = product.variants.find((v) => v.size === selectedSize && v.color === selectedColor); const stock = Number(variant?.stock_quantity || 0);
+  const add = () => { if (!variant || stock < 1) return; addItem(product, variant, quantity); setAdded(true); setTimeout(() => setAdded(false), 2500); };
+  return <Shell><div className="breadcrumb"><Link to="/shop">Shop</Link> / {product.product_name}</div><div className="product-detail"><div className="detail-image"><ProductImage src={product.image_url} name={product.product_name}/></div><div className="detail-info"><span className="eyebrow">{product.gender} · {product.category_name}</span><h1>{product.product_name}</h1><div className="detail-price">{money(product.price)}</div>{product.description && <p>{product.description}</p>}<label className="field-label">Size</label><div className="variant-choice-list">{[...new Set(product.variants.map((v) => v.size))].map((size) => <button type="button" key={size} className={selectedSize === size ? "variant-choice selected" : "variant-choice"} onClick={() => { setSelectedSize(size); setQuantity(1); const match = product.variants.find((v) => v.size === size && v.color === selectedColor); if (!match) { const first = product.variants.find((v) => v.size === size); if (first) setSelectedColor(first.color); } }}>{size}</button>)}</div><label className="field-label">Color</label><div className="variant-choice-list">{[...new Set(product.variants.filter((v) => v.size === selectedSize).map((v) => v.color))].map((color) => <button type="button" key={color} className={selectedColor === color ? "variant-choice selected" : "variant-choice"} onClick={() => { setSelectedColor(color); setQuantity(1); }}>{color}</button>)}</div><div className={`stock-status ${stock > 0 ? 'in-stock' : 'out-stock'}`}>{variant ? stock > 0 ? `${stock} stock${stock === 1 ? '' : 's'} available` : 'Out of stock' : 'Select a shoe option'}</div><label className="field-label">Quantity</label><div className="quantity-control"><button disabled={quantity <= 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button><span>{quantity}</span><button disabled={quantity >= stock} onClick={() => setQuantity((q) => Math.min(stock, q + 1))}>+</button></div><button className="btn primary full" disabled={!variant || stock < 1} onClick={add}>Add to cart <ShoppingBag size={17}/></button>{added && <Notice type="success">Added to your cart.</Notice>}<small className="muted">You can add to cart as a guest. Login is required only when checking out.</small></div></div></Shell>;
+}

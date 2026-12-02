@@ -1,0 +1,16 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ShoppingBag, ShieldCheck, ArrowRight, Store, Truck } from 'lucide-react';
+import api from '../api';
+import ProductGrid from '../components/ProductGrid';
+import Shell from '../components/Shell';
+
+export default function Home() {
+  const [products, setProducts] = useState([]);
+  useEffect(() => { api.get('/products').then((r) => setProducts(r.data.slice(0, 4))).catch(() => {}); }, []);
+  return <Shell><section className="hero"><div className="hero-copy"><span className="eyebrow">STEP INTO YOUR STYLE</span><h1>Everyday shoes.<br/><em>Extraordinary you.</em></h1><p>Browse shoes for everyday wear, work, and weekends.</p><Link className="btn primary" to="/shop">Shop collection <ArrowRight size={17}/></Link><div className="hero-note"><span>MEN · WOMEN · UNISEX</span><span>Styles for men, women, and unisex wear</span></div></div><div className="hero-art"><img className="hero-product-image" src="/images/11575.png" alt="B.A.P.S. featured shoe" onLoad={(e) => { if (e.currentTarget.nextElementSibling) e.currentTarget.nextElementSibling.style.display = 'none'; }} onError={(e) => { e.currentTarget.style.display = 'none'; }}/><span className="image-placeholder-note">Add your shoe photo: public/images/her.jpg</span></div></section>
+    <section className="section"><div className="section-heading"><div><span className="eyebrow">SHOP BY COLLECTION</span><h2>Shop by collection</h2></div><Link to="/shop" className="inline-link">View all <ArrowRight size={16}/></Link></div><div className="category-tiles"><Link to="/shop?gender=Men" className="category-tile men-tile"><img src="/images/men-collection.jpg" alt="Men’s shoe collection" onError={(e) => { e.currentTarget.style.display = 'none'; }}/><span>01 / MEN</span><b>Men</b><small>View men’s shoes <ArrowRight size={15}/></small></Link><Link to="/shop?gender=Women" className="category-tile women-tile"><img src="/images/women-collection.jpg" alt="Women’s shoe collection" onError={(e) => { e.currentTarget.style.display = 'none'; }}/><span>02 / WOMEN</span><b>Women</b><small>View women’s shoes <ArrowRight size={15}/></small></Link><Link to="/shop?gender=Unisex" className="category-tile unisex-tile"><img src="/images/unisex-collection.jpg" alt="Unisex shoe collection" onError={(e) => { e.currentTarget.style.display = 'none'; }}/><span>03 / UNISEX</span><b>Unisex</b><small>View unisex shoes <ArrowRight size={15}/></small></Link></div></section>
+    <section className="section"><div className="section-heading"><div><span className="eyebrow">FEATURED SHOES</span><h2>Featured pairs</h2></div><Link to="/shop" className="inline-link">Shop all shoes <ArrowRight size={16}/></Link></div>{products.length ? <ProductGrid products={products}/> : <div className="empty-state"><ShoppingBag size={28}/><h3>No products available yet.</h3><p>Products will appear here once they are added to the shop.</p><Link to="/shop" className="btn outline">Browse shop</Link></div>}</section>
+    <section className="service-strip"><div><Truck/><b>Free delivery</b><small>No extra delivery fee</small></div><div><Store/><b>Store pickup</b><small>Pick up your order in store</small></div><div><ShieldCheck/><b>Secure account</b><small>Your account is protected</small></div></section>
+  </Shell>;
+}
